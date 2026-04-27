@@ -1,0 +1,37 @@
+#include <WiFi.h>
+#include <ThingerESP32.h>
+#include "DHT.h"
+
+// Kredensial Thinger.io
+#define USERNAME "username_anda"
+#define DEVICE_ID "esp32_dht"
+#define DEVICE_CREDENTIAL "password_device_anda"
+
+// Kredensial WiFi
+#define SSID "nama_wifi_anda"
+#define SSID_PASSWORD "password_wifi_anda"
+
+// Konfigurasi DHT
+#define DHTPIN 4
+#define DHTTYPE DHT11 // Ganti ke DHT22 jika perlu
+
+ThingerESP32 thing(USERNAME, DEVICE_ID, DEVICE_CREDENTIAL);
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+
+  // Koneksi ke WiFi dan Thinger.io
+  thing.add_wifi(SSID, SSID_PASSWORD);
+
+  // Definisi resource yang akan dikirim ke Thinger.io
+  thing["dht_sensor"] >> [](pson& out){
+    out["temperature"] = dht.readTemperature();
+    out["humidity"] = dht.readHumidity();
+  };
+}
+
+void loop() {
+  thing.handle();
+}
